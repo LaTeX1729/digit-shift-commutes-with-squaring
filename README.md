@@ -20,7 +20,7 @@ apart from n = 1 in base 2.
 | `digit-shift.tex` | LaTeX source |
 | `verify.py` | Checks the theorems numerically and runs the candidate search (standard library only) |
 | `search.c` | Independent search over all n below a bound |
-| `abstract.txt` | Plain-text abstract for submission forms |
+| `digit-shift-abstract.txt` | Plain-text abstract for the viXra submission form |
 | `LICENSE`, `LICENSE-CODE` | CC BY 4.0 for the paper, MIT for the programs |
 
 ## Building
