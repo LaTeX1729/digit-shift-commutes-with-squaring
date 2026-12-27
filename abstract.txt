@@ -1,0 +1,7 @@
+When the Digit Shift Commutes with Squaring: The Equation S(n^2) = S(n)^2 in Base b
+
+Author: Walter A. Kehowski, in collaboration with Claude Fable 5.2 (Anthropic)
+
+Let S replace every base-b digit d of a positive integer by (d+1) mod b. The equation S(n^2) = S(n)^2 asks that this digit shift commute with squaring; in base ten 45^2 = 2025 and 56^2 = 3136 is the familiar example. We show that every solution in which no digit b-1 occurs has the form n_k = (b^k + 1 - R_k)/2, where R_k is the k-digit repunit, and that these solutions are exactly the factorizations S(n)^2 - n^2 = R_k (b^k + 1) = R_2k. We then determine for which k the number n_k is a solution: there is one such solution for each odd b >= 7, there are two for each b = 2 (mod 4) with b >= 6, and exactly b-2 for each b = 0 (mod 4) with b >= 8. The last case rests on an explicit formula for every digit of n_k^2. For arbitrary solutions we prove a rigidity theorem: the digits of a solution are forced one at a time from the last, so that each base has at most two solutions of each length, and at most one if b is odd. Whether a solution containing the digit b-1 exists, apart from n = 1 in base 2, is left as a conjecture; it holds in base 2, and a computation based on the rigidity theorem confirms it for all solutions with at most 500 digits in every base up to 1000.
+
+AI disclaimer: AI (Claude, Anthropic) was used substantially in the mathematics, computations and writing of this document; see the statement before the references.

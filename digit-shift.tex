@@ -1,0 +1,616 @@
+% !TeX program = lualatex
+% When the Digit Shift Commutes with Squaring.  Compile twice with LuaLaTeX.
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.1in]{geometry}
+\usepackage{amsmath,amsthm}
+% New Computer Modern in "Book" weight: Computer Modern shapes, sturdier on screen.
+\usepackage[default]{fontsetup}
+\usepackage{microtype,booktabs,array,enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=8pt}
+\usepackage[colorlinks,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={When the Digit Shift Commutes with Squaring},
+  pdfauthor={Walter A. Kehowski, in collaboration with Claude Fable 5.2 (Anthropic)}}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% The digits ten and eleven in base twelve.  Replace these two definitions
+% with other glyphs if desired.
+\newcommand{\X}{\mathrm{X}}
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\floor}[1]{\Bigl\lfloor #1 \Bigr\rfloor}
+\newcommand{\sfloor}[1]{\lfloor #1 \rfloor}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{\bfseries When the Digit Shift Commutes with Squaring\\[4pt]
+\Large The Equation $S(n^2)=S(n)^2$ in Base $b$}
+\author{Walter A. Kehowski, PhD, Retd\\[4pt]
+\normalsize in collaboration with Claude Fable 5.2 (Anthropic)\thanks{Claude Fable 5.2 is an AI model
+made by Anthropic. See the statement on contributions and the use of AI before the references.}}
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Let $S$ replace every base-$b$ digit $d$ of a positive integer by $(d+1)\bmod b$. The equation
+$S(n^2)=S(n)^2$ asks that this digit shift commute with squaring; in base ten $45^2=2025$ and
+$56^2=3136$ is the familiar example. We show that every solution in which no digit $b-1$ occurs has the
+form $n_k=\tfrac12(b^k+1-R_k)$, where $R_k$ is the $k$-digit repunit, and that these solutions are
+exactly the factorizations $S(n)^2-n^2=R_k\,(b^k+1)=R_{2k}$. We then determine for which $k$ the number
+$n_k$ is a solution: there is one such solution for each odd $b\ge7$, there are two for each
+$b\equiv2\pmod 4$ with $b\ge6$, and exactly $b-2$ for each $b\equiv0\pmod4$ with $b\ge8$. The last case
+rests on an explicit formula for every digit of $n_k^2$. For arbitrary solutions we prove a rigidity theorem: the digits of
+a solution are forced one at a time from the last, so that each base has at most two solutions of each
+length, and at most one if $b$ is odd. Whether a solution containing the digit $b-1$ exists, apart from
+$n=1$ in base $2$, is left as a conjecture; it holds in base $2$, and a computation based on
+the rigidity theorem confirms it for all solutions with at most $500$ digits in every base up to $1000$.
+
+\medskip\noindent
+\textbf{AI disclaimer:} AI (Claude, Anthropic) was used substantially in the mathematics, computations
+and writing of this document; see the statement before the references.
+\end{abstract}
+
+\section{Introduction}
+
+It is a well-known curiosity that $2025=45^2$ remains a square when each of its digits is increased by
+one, since $3136=56^2$. Squares with this property form sequence A061843 of the OEIS \cite{A061843},
+which begins $0,\,25,\,2025,\,13225,\,4862025,\dots$; there F.~T.~Adams-Watters observed that such
+squares correspond to ways of writing a repunit as a difference of two squares. If the digit $9$ is
+allowed to turn into $0$, one obtains the larger sequence A117755 \cite{A117755}.
+
+The example $2025\mapsto3136$ has a further property that most terms of those sequences lack: the
+square \emph{roots} are related in the same way, $45\mapsto56$. By contrast $13225=115^2$ becomes
+$24336=156^2$, and $156$ is not the digit shift of $115$. This note studies the stronger property.
+
+Fix a base $b\ge2$. For a positive integer $n$ with base-$b$ digits $d_{k-1}\cdots d_1d_0$, where
+$d_{k-1}\ne0$, define the \emph{digit shift}
+\[
+  S(n)=\sum_{i=0}^{k-1}\bigl((d_i+1)\bmod b\bigr)\,b^{\,i}.
+\]
+(For $b=10$ this is sequence A048379 \cite{A048379}.) A digit $b-1$ \emph{wraps} to $0$, so $S(n)$ may
+have fewer digits than $n$. We ask for all $n\ge1$ such that
+\begin{equation}\label{eq:main}
+  S(n^2)=S(n)^2,
+\end{equation}
+that is, such that the digit shift commutes with squaring at $n$.
+
+\begin{definition}
+A solution $n$ of \eqref{eq:main} is \emph{non-wrapping} if the digit $b-1$ occurs neither in $n$ nor
+in $n^2$, and \emph{wrapping} otherwise.
+\end{definition}
+
+Throughout, $R_k=(b^k-1)/(b-1)$ denotes the repunit with $k$ digits $1$ in base $b$, and
+\begin{equation}\label{eq:nkdef}
+  n_k=\tfrac12\,\bigl(b^k+1-R_k\bigr).
+\end{equation}
+We write $(a_{j},\dots,a_1,a_0)$ for the integer with base-$b$ digits $a_j,\dots,a_0$. Our main result
+is a complete description of the non-wrapping solutions.
+
+\begin{theorem}[Classification]\label{thm:main}
+Let $b\ge2$. Every non-wrapping solution of \eqref{eq:main} is one of the numbers $n_k$, and
+$S(n_k)^2-n_k^2=R_{2k}$ for each of them. More precisely, the non-wrapping solutions are exactly the
+following.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $b\in\{2,3,5\}$: none.
+\item If $b=4$: only $n_1=2$.
+\item If $b$ is odd and $b\ge7$: only $n_2=b(b-1)/2$, whose digits are $\bigl(\tfrac{b-1}2,\,0\bigr)$.
+\item If $b\equiv2\pmod4$ and $b\ge6$: only $n_1$ and $n_2$.
+\item If $b\equiv0\pmod4$ and $b\ge8$: exactly $n_1,n_2,\dots,n_{b-2}$.
+\end{enumerate}
+For even $b=2c$ the number $n_k$ has the $k$ digits $(c-1,\dots,c-1,c)$, and $S(n_k)=(c,\dots,c,c+1)$.
+\end{theorem}
+
+Thus base ten has only the solutions $5$ and $45$, while base twelve has ten and base sixty has
+fifty-eight. \Cref{tab:small} lists the non-wrapping solutions for $b\le 11$.
+
+For solutions that may contain the digit $b-1$ we have a weaker but still strong statement, proved in
+\cref{sec:wrap}.
+
+\begin{theorem}[Rigidity]\label{thm:rigid-intro}
+In every base $b$ and for every $k\ge1$ there are at most two solutions of \eqref{eq:main} with $k$
+digits, and at most one if $b$ is odd. Their digits are determined successively, from the last digit
+upward, by an explicit recursion. In base $2$ the only solution is $n=1$.
+\end{theorem}
+
+We conjecture that $n=1$ in base $2$ is the only wrapping solution in any base
+(\cref{conj:wrap}). The rigidity theorem reduces this, for each base and each length, to testing at
+most two explicit candidates.
+
+The proof of \cref{thm:main} occupies \cref{sec:repunit,sec:small,sec:four}. \Cref{sec:repunit}
+reduces the problem to the family $n_k$ by a repunit identity. \Cref{sec:small} settles odd bases, the
+bases $b\equiv2\pmod4$ and $b=4$. \Cref{sec:four} treats $b\equiv0\pmod4$, where we obtain every
+digit of $n_k^2$ in closed form (\cref{thm:digits}); the cut-off at $k=b-2$ comes from the period $b-1$
+of the base-$b$ expansion of $1/(b-1)^2$.
+
+\begin{table}[ht]
+\centering
+\caption{The non-wrapping solutions of $S(n^2)=S(n)^2$ for $2\le b\le 11$, in base $b$. There are none
+for $b=2,3,5$. For $b=12$ see \cref{tab:twelve}.}\label{tab:small}
+\begin{tabular}{@{}rllll@{}}
+\toprule
+$b$ & $n$ & $n^2$ & $S(n)$ & $S(n^2)=S(n)^2$\\
+\midrule
+4 & $2$ & $10$ & $3$ & $21$ \\
+\addlinespace[2pt]
+6 & $3$ & $13$ & $4$ & $24$ \\
+ & $23$ & $1013$ & $34$ & $2124$ \\
+\addlinespace[2pt]
+7 & $30$ & $1200$ & $41$ & $2311$ \\
+\addlinespace[2pt]
+8 & $4$ & $20$ & $5$ & $31$ \\
+ & $34$ & $1420$ & $45$ & $2531$ \\
+ & $334$ & $136420$ & $445$ & $247531$ \\
+ & $3334$ & $13606420$ & $4445$ & $24717531$ \\
+ & $33334$ & $1360306420$ & $44445$ & $2471417531$ \\
+ & $333334$ & $136025306420$ & $444445$ & $247136417531$ \\
+\addlinespace[2pt]
+9 & $40$ & $1700$ & $51$ & $2811$ \\
+\addlinespace[2pt]
+10 & $5$ & $25$ & $6$ & $36$ \\
+ & $45$ & $2025$ & $56$ & $3136$ \\
+\addlinespace[2pt]
+11 & $50$ & $2300$ & $61$ & $3411$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The repunit identity}\label{sec:repunit}
+
+If $x$ has $j$ digits and none of them is $b-1$, then $S(x)=x+R_j$. This is the only fact about $S$
+that the non-wrapping case needs.
+
+\begin{theorem}\label{thm:family}
+Let $b\ge 2$ and let $n\ge 1$ have $k$ digits in base $b$. Then $n$ is a non-wrapping solution of
+\eqref{eq:main} if and only if
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $n=n_k$,
+\item $n^2$ has exactly $2k$ digits, and
+\item the digit $b-1$ occurs neither in $n$ nor in $n^2$.
+\end{enumerate}
+In that case $S(n)=n+R_k$, $\;n+S(n)=b^k+1$, and
+\begin{equation}\label{eq:repunit}
+  S(n)^2-n^2 \;=\; R_k\,(b^k+1)\;=\;R_{2k}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Suppose $n$ is a non-wrapping solution and let $j$ be the number of digits of $n^2$, so
+$j\in\{2k-1,2k\}$. Since no digit wraps, $S(n)=n+R_k$ and $S(n^2)=n^2+R_j$, and \eqref{eq:main} becomes
+\[
+  (n+R_k)^2=n^2+R_j,\qquad\text{that is,}\qquad R_k\,(2n+R_k)=R_j .
+\]
+Hence $R_k\mid R_j$, so $b^k-1$ divides $b^j-1$. Because $\gcd(b^k-1,\,b^j-1)=b^{\gcd(k,j)}-1$, this
+forces $k\mid j$. If $j=2k-1$ then $k\mid 1$, so $k=j=1$ and $2n+1=1$, contradicting $n\ge1$. Therefore
+$j=2k$, and from $R_{2k}=R_k\,(b^k+1)$ we get $2n+R_k=b^k+1$, which is~(a).
+
+Conversely, assume (a)--(c). By (c) and (b), $S(n)=n+R_k$ and $S(n^2)=n^2+R_{2k}$, while by (a)
+$S(n)^2-n^2=R_k\,(2n+R_k)=R_k\,(b^k+1)=R_{2k}$. Hence $S(n)^2=S(n^2)$.
+\end{proof}
+
+\begin{example}
+In base ten, $6^2-5^2=11$ and $56^2-45^2=1111$. In base twelve, with $\X$ and $\E$ for the digits ten
+and eleven, $667^2-556^2=111111$, where $556^2=259630$ and $667^2=36\X741$. In base sixty,
+$(29,30)^2=(14,30,15,0)$ and $(30,31)^2=(15,31,16,1)$.
+\end{example}
+
+The digits of $n_k$ are easily found. Since $b^k-1=(b-1)R_k$,
+\begin{equation}\label{eq:nk}
+  n_k=\frac{(b-2)\,R_k}{2}+1=\frac{b\,\bigl(b^{k-1}(b-2)+1\bigr)}{2\,(b-1)} .
+\end{equation}
+
+\begin{lemma}\label{lem:digits}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $b=2c$ is even, then $n_k$ is an integer for every $k\ge1$, and $n_k=(c-1,\dots,c-1,c)$ with
+$k$ digits.
+\item If $b=2c+1$ is odd, then $n_k$ is an integer only for even $k$, and then the digits of $n_k$ are
+the pair $(c-1,\,2c)$ repeated $k/2-1$ times, followed by the pair $(c,\,0)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By \eqref{eq:nk}, $n_k=(c-1)R_k+1$.
+
+(ii) For odd $b$, the number $b-2$ is odd and $R_k\equiv k\pmod 2$, so $k$ must be even. Then
+$R_k=(b+1)\,(b^{k-2}+b^{k-4}+\cdots+1)$ and $\tfrac12(b-2)(b+1)=(c-1)\,b+2c$, so $n_k-1$ consists of
+the pair $(c-1,2c)$ repeated $k/2$ times; adding $1$ turns the last pair into $(c,0)$.
+\end{proof}
+
+\section{Odd bases, bases \texorpdfstring{$b\equiv2\pmod4$}{b = 2 mod 4}, and base four}\label{sec:small}
+
+\begin{theorem}[Odd bases]\label{thm:odd}
+Let $b=2c+1$ be odd. If $b\ge 7$, the only non-wrapping solution is
+\[
+  n=n_2=(c,0)=\frac{b(b-1)}{2},\qquad S(n)=(c+1,\,1),
+\]
+with $n^2=(j-1,\;3j+1,\;0,\;0)$ when $b=4j+1$ and $n^2=(j,\;j+1,\;0,\;0)$ when $b=4j+3$. For $b=3$ and
+$b=5$ there is none.
+\end{theorem}
+
+\begin{proof}
+By \cref{thm:family} and \cref{lem:digits}(ii), a non-wrapping solution is some $n_k$ with $k$ even,
+and for $k\ge4$ the number $n_k$ contains the digit $2c=b-1$. So $k=2$ and $n=cb$, $n^2=c^2b^2$. If
+$b=4j+1$ then $c^2=4j^2=(j-1)\,b+(3j+1)$; if $b=4j+3$ then $c^2=(2j+1)^2=j\,b+(j+1)$. For $b\ge7$ these
+are two-digit expansions with nonzero leading digit and no digit $b-1$, so $n^2$ has four digits and
+(a)--(c) of \cref{thm:family} hold. For $b=5$ $(j=1)$ and $b=3$ $(j=0)$ the leading digit vanishes, so
+$n^2$ has only three digits and (b) fails.
+\end{proof}
+
+\begin{theorem}[$b\equiv 2 \pmod 4$]\label{thm:2mod4}
+Let $b=4m+2$ with $m\ge1$. The non-wrapping solutions are exactly
+\[
+  n_1=(2m+1),\quad n_1^2=(m,\;2m+1),\qquad\text{and}\qquad
+  n_2=(2m,\;2m+1),\quad n_2^2=(m,\;0,\;m,\;2m+1).
+\]
+For $b=2$ there is no non-wrapping solution.
+\end{theorem}
+
+\begin{proof}
+The two expansions are the polynomial identities $(2m+1)^2=m\,b+(2m+1)$ and
+$(8m^2+6m+1)^2=m\,b^3+m\,b+(2m+1)$ with $b=4m+2$. No digit equals $b-1=4m+1$, so (a)--(c) of
+\cref{thm:family} hold for $k=1,2$.
+
+Let $k\ge3$. Put
+\[
+  L=\frac{(b-2)^2}{4(b-1)^2}\qquad\text{and}\qquad \varepsilon=\frac{1}{b^{k-1}(b-2)} .
+\]
+By \eqref{eq:nk}, $n_k^2=L\,b^{2k}\,(1+\varepsilon)^2$, and
+\[
+  bL=\frac{4m^2(4m+2)}{(4m+1)^2}=m-\frac{m}{(4m+1)^2}.
+\]
+We claim
+\begin{equation}\label{eq:sandwich}
+  m-\frac1b \;<\; bL \;<\; bL\,(1+\varepsilon)^2 \;<\; m .
+\end{equation}
+The first inequality is $m(4m+2)<(4m+1)^2$. For the last, note that
+$m/(bL)=(4m+1)^2/\bigl((4m+1)^2-1\bigr)=1+1/\bigl(b(b-2)\bigr)$, while $k\ge3$ gives
+$\varepsilon\le 1/\bigl(b^2(b-2)\bigr)$ and so
+$(1+\varepsilon)^2<1+3\varepsilon\le 1+1/\bigl(b(b-2)\bigr)$. Multiplying \eqref{eq:sandwich} by
+$b^{2k-1}$,
+\[
+  (mb-1)\,b^{2k-2}<n_k^2<m\,b^{2k-1}.
+\]
+If $m\ge2$, the two leading digits of $n_k^2$ are therefore $m-1$ and $b-1$, so (c) fails. If $m=1$,
+then $n_k^2<b^{2k-1}$ has fewer than $2k$ digits, so (b) fails. Finally, for $b=2$ every $n$ has
+leading digit $1=b-1$.
+\end{proof}
+
+\begin{example}
+In base ten the obstruction for $k\ge3$ is the digit $9$ in $445^2=198025$, $4445^2=19758025$, and so
+on, reflecting $L=64/324=0.1975\ldots$
+\end{example}
+
+\begin{proposition}[$b=4$]\label{prop:4}
+In base $4$ the only non-wrapping solution is $n=2$, with $2^2=(1,0)$ and $3^2=(2,1)$.
+\end{proposition}
+
+\begin{proof}
+Here $n_k=R_k+1=(4^k+2)/3$. For $k=1$, $n=2$ works. For $k\ge2$ we have $2(4^k+2)<3\cdot4^k$, that is,
+$n_k^2<4^{2k-1}$, so (b) of \cref{thm:family} fails.
+\end{proof}
+
+\section{Bases divisible by four}\label{sec:four}
+
+Throughout this section $b=4m$ with $m\ge2$, so that $c=2m$ and $n_k=(2m-1)R_k+1$. \Cref{tab:twelve}
+shows base twelve: the family succeeds for $k=1,\dots,10$ and fails at $k=11$, where the digit $\E$
+first appears in $n_k^2$.
+
+\begin{table}[ht]
+\centering
+\caption{The family $n_k$ in base twelve.}\label{tab:twelve}
+\begin{tabular}{@{}rllc@{}}
+\toprule
+$k$ & $n_k$ & $n_k^2$ & solution?\\
+\midrule
+1 & $6$ & $30$ & yes \\
+2 & $56$ & $2630$ & yes \\
+3 & $556$ & $259630$ & yes \\
+4 & $5556$ & $25909630$ & yes \\
+5 & $55556$ & $2590409630$ & yes \\
+6 & $555556$ & $259037409630$ & yes \\
+7 & $5555556$ & $259036\X7409630$ & yes \\
+8 & $55555556$ & $259036\X1\X7409630$ & yes \\
+9 & $555555556$ & $259036\X151\X7409630$ & yes \\
+10 & $5555555556$ & $259036\X14851\X7409630$ & yes \\
+11 & $55555555556$ & $259036\X147\E851\X7409630$ & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table suggests that $n_k^2$ is assembled from three leading digits and two arithmetic progressions
+of step $m$, reduced modulo $b$, one read from each end. This is indeed the case.
+
+\begin{lemma}\label{lem:split}
+Let $b=4m$ and $k\ge3$. Then
+\begin{equation}\label{eq:split}
+  n_k^2 \;=\; b^k\Bigl(m\,b^{k-1}-2m\,b^{k-2}-m\,b^{k-3}
+        +m\sum_{y=0}^{k-4} y\,b^{\,k-4-y}\Bigr)
+        \;+\; m\sum_{i=1}^{k-1} i\,b^{\,i}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:nk} and $b=4m$,
+\[
+  (b-1)^2\,n_k^2=\Bigl(\tfrac{b}{2}\bigl(b^{k-1}(b-2)+1\bigr)\Bigr)^2
+  =(2m-1)^2\,b^{2k}+(2m-1)\,b^{k+1}+m\,b .
+\]
+On the other side we use the closed forms
+\[
+  (b-1)^2\sum_{i=1}^{k-1} i\,b^{\,i}=(k-1)\,b^{k+1}-k\,b^{k}+b,
+  \qquad
+  (b-1)^2\sum_{y=0}^{k-4} y\,b^{\,k-4-y}=b^{k-3}-(k-3)\,b+(k-4).
+\]
+Multiply the right side of \eqref{eq:split} by $(b-1)^2$. Because
+$(b-1)^2(b^2-2b-1)+1=(b^2-2b)^2=b^2(b-2)^2$, the three leading terms together with the $b^{k-3}$ from
+the second closed form contribute
+\[
+  m\,b^{k}\cdot b^{k-3}\cdot b^2(b-2)^2=\tfrac{b}{4}\,(b-2)^2\,b^{2k-1}
+  =(2m-1)^2\,b^{2k}.
+\]
+What is left is
+\[
+  m\,b^{k}\bigl[-(k-3)\,b+(k-4)\bigr]+m\bigl[(k-1)\,b^{k+1}-k\,b^{k}+b\bigr]
+  =2m\,b^{k+1}-4m\,b^{k}+m\,b=(2m-1)\,b^{k+1}+m\,b,
+\]
+using $4m\,b^{k}=b^{k+1}$. The two sides agree.
+\end{proof}
+
+The coefficients $m\,i$ and $m\,y$ in \eqref{eq:split} may exceed $b-1$, but the carries are easy to
+follow because $4m=b$. For an integer $i\ge0$ write $i=4q+r$ with $0\le r\le3$; then $m\,i=b\,q+m\,r$,
+and so for every integer $t$
+\begin{equation}\label{eq:carry}
+  m\,i+t \;=\; b\,\floor{\frac{i}{4}}+\bigl(m\,(i\bmod 4)+t\bigr).
+\end{equation}
+In words: if a carry $t$ with $0\le t\le m-1$ enters a position whose coefficient is $m\,i$, that
+position keeps the digit $m\,(i\bmod4)+t\le b-1$ and sends the carry $\sfloor{i/4}$ onward.
+
+\begin{theorem}[Digits of $n_k^2$]\label{thm:digits}
+Let $b=4m$ with $m\ge2$, and let $3\le k\le b$. Then $n_k^2$ has exactly $2k$ digits. Reading from the
+most significant end they are
+\[
+  \underbrace{m-1,\;\;2m-1,\;\;3m}_{\text{three leading digits}},\qquad
+  \underbrace{h_0,\;h_1,\;\dots,\;h_{k-5}}_{k-4\text{ digits}},\qquad
+  h^{*},\qquad
+  \underbrace{g_{k-1},\;\dots,\;g_2,\;g_1}_{k-1\text{ digits}},\qquad 0,
+\]
+where
+\[
+  g_i=m\,(i\bmod 4)+\floor{\frac{i-1}{4}},\quad
+  h_y=m\,(y\bmod 4)+\floor{\frac{y+1}{4}},\quad
+  h^{*}=m\,\bigl((k-4)\bmod 4\bigr)+\floor{\frac{k-1}{4}} .
+\]
+For $k=3$ the digits $h_y$ and $h^{*}$ are absent, and for $k=4$ the digits $h_y$ are absent.
+\end{theorem}
+
+\begin{proof}
+\emph{Lower half.} Apply \eqref{eq:carry} with $t=\sfloor{(i-1)/4}$ for $i=1,2,\dots,k-1$: the carry
+sent on from position $i$ is $\sfloor{i/4}$, which is exactly the carry assumed at position $i+1$, and
+no carry enters position $1$. Hence
+\[
+  m\sum_{i=1}^{k-1} i\,b^{\,i}
+  =\sum_{i=1}^{k-1} g_i\,b^{\,i}+\floor{\frac{k-1}{4}}\, b^{k}.
+\]
+Since $i\le k-1\le b-1$ we have $\sfloor{(i-1)/4}\le m-1$, hence $0\le g_i\le 3m+(m-1)=b-1$, so the
+$g_i$ are digits.
+
+\emph{Upper half.} By \cref{lem:split} and the previous paragraph, $n_k^2=b^k A+\sum_{i=1}^{k-1}g_ib^i$
+with
+\[
+  A=m\,b^{k-1}-2m\,b^{k-2}-m\,b^{k-3}+m\sum_{y=0}^{k-4} y\,b^{\,k-4-y}+\floor{\frac{k-1}{4}} .
+\]
+Suppose $k\ge4$. The carry $\sfloor{(k-1)/4}$ enters the term $y=k-4$, the lowest position of $A$.
+Since $k\le b$ this carry is at most $m-1$, so by \eqref{eq:carry} that position keeps the digit
+$h^{*}$ and sends on $\sfloor{(k-4)/4}$. For $y=k-5,k-6,\dots,0$ in turn, the term $y$ receives the
+carry $\sfloor{(y+1)/4}\le m-1$, keeps the digit $h_y\le b-1$, and sends on $\sfloor{y/4}$. The term
+$y=0$ sends on nothing. For $k=3$ the sum is empty and the added carry $\sfloor{2/4}$ is zero. In all
+cases the three leading terms are undisturbed, and
+\[
+  m\,b^{2}-2m\,b-m=(m-1)\,b^{2}+(2m-1)\,b+3m
+\]
+gives the leading digits. Since $m\ge2$, the first digit is nonzero, so $n_k^2$ has $2k$ digits.
+\end{proof}
+
+\begin{theorem}[$b\equiv0\pmod 4$]\label{thm:0mod4}
+Let $b=4m$ with $m\ge2$. Then $n_k$ is a solution of \eqref{eq:main} if and only if $1\le k\le b-2$.
+Hence there are exactly $b-2$ non-wrapping solutions.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:digits}(i) the digits of $n_k$ are $2m-1$ and $2m$, never $b-1$. By \cref{thm:family} it
+remains to decide when $n_k^2$ has $2k$ digits, none equal to $b-1=4m-1$.
+
+\emph{The cases $k=1,2$.} Directly, $n_1^2=(m,\,0)$ and $n_2^2=(8m^2-2m)^2=(m-1,\;2m,\;m,\;0)$.
+
+\emph{The cases $3\le k\le b$.} Use \cref{thm:digits}. The leading digits $m-1,\,2m-1,\,3m$ are less
+than $b-1$. A digit of the form $m\,r+q$ with $0\le r\le3$ and $0\le q\le m-1$ equals $4m-1$ only if
+$r=3$ and $q=m-1$. Therefore
+\begin{align*}
+  g_i=b-1 &\iff i\equiv3 \!\!\pmod 4\ \text{ and }\ \sfloor{(i-1)/4}=m-1
+           \iff i=b-1,\\
+  h_y=b-1 &\iff y\equiv3 \!\!\pmod 4\ \text{ and }\ \sfloor{(y+1)/4}=m-1
+           \iff y=b-5,\\
+  h^{*}=b-1 &\iff k\equiv3 \!\!\pmod 4\ \text{ and }\ \sfloor{(k-1)/4}=m-1
+           \iff k=b-1 .
+\end{align*}
+The index $i$ runs up to $k-1$ and $y$ up to $k-5$, so the first two occur only when $k=b$. Thus
+$n_k^2$ is free of the digit $b-1$ for $3\le k\le b-2$; it contains that digit once, as $h^{*}$ in
+position $k$, for $k=b-1$; and it contains it for $k=b$.
+
+\emph{The case $k>b$.} From $(b-1)\,n_k=(2m-1)(b^k-1)+(b-1)\equiv 2m \pmod{b^k}$ we get
+$(b-1)^2\,n_k^2\equiv 4m^2=m\,b \pmod{b^k}$. Since $(b-1)^{-2}\equiv\sum_{j\ge0}(j+1)\,b^{\,j}$ modulo
+any power of $b$, it follows that $n_k^2\equiv m\sum_{i=1}^{b-1} i\,b^{\,i}\pmod{b^{b}}$. The
+lower-half computation above, applied to $1\le i\le b-1$, shows that this is congruent to
+$\sum_{i=1}^{b-1}g_i\,b^{\,i}$ modulo $b^b$, so the digit of $n_k^2$ in position $b-1$ is $g_{b-1}=b-1$.
+\end{proof}
+
+\begin{example}
+In base twelve $(m=3)$ the leading digits are $2,5,9$; the $h_y$ run $0,3,6,\X,1,4,7,\dots$; and the
+$g_i$, read upward from position $1$, run $3,6,9,0,4,7,\X,1,5,8,\E,\dots$, the digit $\E$ arriving at
+position $11=b-1$. For $k=11$ the middle digit is $h^{*}=3\cdot3+2=\E$. Compare \cref{tab:twelve}.
+\end{example}
+
+\begin{remark}
+The period $b-1$ behind the cut-off comes from the expansion $1/(b-1)^2=\sum_{j\ge1} j\,b^{-j-1}$. Both
+halves of $n_k^2$ are truncations of multiples of it: the upper half in the usual sense, the lower
+half $b$-adically.
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:main}]
+The first sentence is \cref{thm:family}. Part (i) is contained in \cref{thm:odd,thm:2mod4}, part (ii)
+is \cref{prop:4}, part (iii) is \cref{thm:odd}, part (iv) is \cref{thm:2mod4}, and part (v) is
+\cref{thm:0mod4}. The digits of $n_k$ for even $b$ are given in \cref{lem:digits}(i).
+\end{proof}
+
+\section{Trailing digits and wrapping solutions}\label{sec:wrap}
+
+In base $2$ the number $n=1$ is a wrapping solution, since $S(1)=0$. We know of no other.
+
+\begin{conjecture}\label{conj:wrap}
+The only wrapping solution of \eqref{eq:main}, in any base, is $n=1$ in base $2$.
+\end{conjecture}
+
+We cannot prove this, but we can show that the equation is very rigid: the digits of a solution are
+forced one at a time, starting from the last. This holds for all solutions, wrapping or not.
+
+Let $n$ have digits $d_{k-1}\cdots d_1d_0$ and put $e_i=(d_i+1)\bmod b$, so that
+$S(n)=\sum_{i<k}e_i\,b^{\,i}$. For $1\le t\le k$ let
+\[
+  r_t=\sum_{i<t}d_i\,b^{\,i}=n\bmod b^t,\qquad s_t=\sum_{i<t}e_i\,b^{\,i},
+\]
+and let $x_t$ and $y_t$ be the digits in position $t$ of $r_t^2$ and $s_t^2$ respectively, that is,
+$x_t=\sfloor{r_t^2/b^t}\bmod b$ and $y_t=\sfloor{s_t^2/b^t}\bmod b$. They depend only on
+$d_0,\dots,d_{t-1}$.
+
+\begin{proposition}\label{prop:tail}
+Let $n$ be a solution of \eqref{eq:main} with $k$ digits. Then
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $2d_0\equiv0\pmod b$, so the last digit of $n$ is $0$ or $b/2$; and
+\item $2d_t\equiv x_t-y_t-1\pmod b$ for every $t$ with $1\le t\le k-1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For every $x\ge1$ and every position $t$ below the number of digits of $x$, the digit of $S(x)$ in
+position $t$ is the corresponding digit of $x$ plus one, reduced modulo $b$. We compare the digits in
+position $t$ of the two sides of \eqref{eq:main}, for $0\le t\le k-1$; note that $n^2\ge b^{2t}$ has
+more than $t$ digits.
+
+For $t=0$: the last digits of $n^2$ and $S(n)^2$ are $d_0^2$ and $(d_0+1)^2$ modulo $b$, so
+$(d_0+1)^2\equiv d_0^2+1$, which is (i).
+
+For $t\ge1$: since $n\equiv r_t+d_t\,b^t\pmod{b^{t+1}}$ and $2t\ge t+1$,
+\[
+  n^2\equiv r_t^2+2d_t\,r_t\,b^t\equiv r_t^2+2d_td_0\,b^t \pmod{b^{t+1}},
+\]
+so the digit of $n^2$ in position $t$ is $x_t+2d_td_0$ modulo $b$. In the same way the digit of
+$S(n)^2$ in position $t$ is $y_t+2e_te_0$ modulo $b$. Hence \eqref{eq:main} gives
+$y_t+2e_te_0\equiv x_t+2d_td_0+1 \pmod b$. Now $2e_te_0-2d_td_0\equiv 2d_t+2d_0+2\equiv 2d_t+2$ by
+(i), and (ii) follows.
+\end{proof}
+
+The following theorem contains \cref{thm:rigid-intro}.
+
+\begin{theorem}[Rigidity]\label{thm:rigid}
+Let $b\ge2$ and $k\ge1$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $b$ is odd, there is at most one solution of \eqref{eq:main} with $k$ digits. Its digits are
+given by $d_0=0$ and $d_t\equiv\tfrac{b+1}{2}\,(x_t-y_t-1)\pmod b$ for $1\le t\le k-1$.
+\item If $b$ is even, there are at most two solutions with $k$ digits. If $k\ge2$, they have $d_0=b/2$,
+they agree in the digits $d_0,\dots,d_{k-2}$, and their leading digits differ by $b/2$.
+\item If $b=2$, the only solution is $n=1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For odd $b$, \cref{prop:tail} determines $d_0=0$ and then each $d_t$ in turn, because $2$ is
+invertible modulo $b$ with inverse $(b+1)/2$.
+
+(b) Let $b=2c$. By \cref{prop:tail}(i) a one-digit solution can only be $n=c$. Let $k\ge2$. If
+$d_0=0$ then $r_1=0$ and $s_1=1$, so $x_1=y_1=0$ and \cref{prop:tail}(ii) reads $2d_1\equiv-1\pmod b$,
+which is impossible. So $d_0=c$ and $e_0\equiv c+1$.
+
+For $1\le t\le k-1$, \cref{prop:tail}(ii) determines $d_t$ up to adding $c$, and it requires
+$x_t-y_t$ to be odd. We claim that for $t\le k-2$ at most one of the two values of $d_t$ is compatible
+with the condition at $t+1$. Indeed, changing $d_t$ by $c$ changes $r_{t+1}$ by $\pm c\,b^t$ and
+$s_{t+1}$ by $\pm c\,b^t$, and
+\[
+  (r\pm c\,b^t)^2=r^2\pm r\,b^{t+1}+c^2b^{2t}.
+\]
+Thus $x_{t+1}$ changes by $\pm d_0$ modulo $b$, plus $c^2$ if $t=1$; likewise $y_{t+1}$ changes by
+$\pm e_0$, plus $c^2$ if $t=1$. Since $d_0=c$ and $e_0\equiv c+1$, the parity of $x_{t+1}-y_{t+1}$
+changes, so only one of the two values makes it odd. Therefore $d_1,\dots,d_{k-2}$ are determined, and
+$d_{k-1}$ is one of two values differing by $c$.
+
+(c) Let $b=2$ and $k\ge2$. By the proof of (b), $d_0=1$; then $r_1=1$ and $s_1=0$, so $x_1=y_1=0$ and
+$2d_1\equiv-1\pmod2$, which is impossible. So $k=1$ and $n=1$.
+\end{proof}
+
+In particular \cref{conj:wrap} holds in base $2$. In every other base the forced digits can always be
+continued: for odd $b$ this is clear, and for even $b\ge4$ one checks that $x_1-y_1\equiv-1\pmod b$
+when $d_0=b/2$, after which the parity argument gives exactly one continuation at each step. So each
+base $b\ge3$ has a single infinite string of trailing digits that every solution must follow, the
+leading digit of a solution being one of two values when $b$ is even.
+
+\begin{example}
+In base ten the forced digits begin $\dots4949494444445$, read with the last digit on the right:
+every decimal solution with at least nine digits ends in $94444445$. In base seven the forced digits
+begin $\dots4650623630$. The solutions of \cref{thm:main} follow these strings until a digit $b-1$
+appears: for even $b$ the non-wrapping string is $\dots(c-1)(c-1)\,c$, the $b$-adic expansion of
+$b/(2(b-1))$.
+\end{example}
+
+\paragraph{Evidence for \cref{conj:wrap}.}
+By \cref{thm:rigid} there are at most two candidates of each length in each base, and they are found
+by the recursion of \cref{prop:tail}. Testing them, we found that in every base $2\le b\le1000$ the only solutions with at most $500$ digits
+are those of \cref{thm:main}, together with $n=1$ in base $2$. An independent program, which examines
+all $n<10^{12}$ in the bases $2\le b\le100$, gave the same result.
+A wrapping square in the weaker sense of \cite{A117755} does exist in base ten, for example
+$1405^2=1974025\mapsto 2085136=1444^2$, but there the roots are not related by $S$.
+
+\paragraph{Numerical checks.}
+In addition to the proofs, \cref{lem:split,thm:digits,thm:0mod4} were checked by machine for all
+$b=4m\le160$ and all $k<3b$, and \cref{thm:odd,thm:2mod4,prop:4} for all $b\le120$ and $k<2b+10$. The
+programs are available at
+\url{https://github.com/LaTeX1729/digit-shift-commutes-with-squaring}.
+
+\section*{Contributions and use of AI}
+
+The author posed the problem: he defined the digit shift $S$, asked for the integers with
+$S(n^2)=S(n)^2$ in an arbitrary base, and later asked that the case $b\equiv0\pmod4$, at first only a
+conjecture, be attempted. Claude (Claude Fable 5.2, an AI model made by Anthropic) carried out the
+computations, found the family $n_k$, the repunit identity and the rigidity theorem, produced the proofs, searched the
+literature, and drafted the text.
+
+\textbf{Disclaimer.} Most of the mathematics and most of the text of this note were generated by an AI
+system. Such systems can make errors that look convincing, in proofs and in citations as well as in
+prose. The note has not been peer reviewed. An AI system cannot be held accountable for published work,
+so responsibility for the content rests with the human author. Naming Claude records its contribution
+and does not imply endorsement by Anthropic.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{A048379} OEIS Foundation Inc., Sequence A048379, Apply the transformation
+  $0\to1\to2\to\cdots\to9\to0$ to digits of $n$, \emph{The On-Line Encyclopedia of Integer
+  Sequences}, \url{https://oeis.org/A048379}.
+\bibitem{A061843} OEIS Foundation Inc., Sequence A061843, Squares which remain squares if you increment
+  every digit by 1, \emph{The On-Line Encyclopedia of Integer Sequences},
+  \url{https://oeis.org/A061843}.
+\bibitem{A117755} OEIS Foundation Inc., Sequence A117755, Squares which remain squares when each digit
+  is replaced by the next digit, \emph{The On-Line Encyclopedia of Integer Sequences},
+  \url{https://oeis.org/A117755}.
+\end{thebibliography}
+
+\end{document}
