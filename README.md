@@ -21,6 +21,7 @@ apart from n = 1 in base 2.
 | `verify.py` | Checks the theorems numerically and runs the candidate search (standard library only) |
 | `search.c` | Independent search over all n below a bound |
 | `abstract.txt` | Plain-text abstract for submission forms |
+| `LICENSE`, `LICENSE-CODE` | CC BY 4.0 for the paper, MIT for the programs |
 
 ## Building
 
@@ -41,3 +42,10 @@ Latin Modern slightly emboldened as a stand-in, so its line and page breaks may 
 
 AI (Claude, Anthropic) was used substantially in the mathematics, computations and writing. The paper has not been peer
 reviewed. See its section "Contributions and use of AI".
+
+## License
+
+The paper is © 2026 Walter A. Kehowski and licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see `LICENSE`.
+
+The programs `verify.py` and `search.c` are licensed under the MIT License; see `LICENSE-CODE`.
